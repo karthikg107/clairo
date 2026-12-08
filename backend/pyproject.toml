@@ -42,10 +42,21 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-select = ["E", "F", "I", "N", "UP", "S", "B", "A", "C4", "PT", "RUF"]
-ignore = ["S101"]   # allow assert in tests
 
-[tool.ruff.per-file-ignores]
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "S", "B", "A", "C4", "PT", "RUF"]
+ignore = [
+  "S101",    # allow assert in tests
+  "UP042",   # str+Enum -> StrEnum changes str()/format() output of DB-backed enums
+  "RUF001",  # en dashes in prose (prompts, comments) are intentional
+  "RUF003",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom: Depends()/File()/Query() in defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "N"]
 
 [tool.mypy]

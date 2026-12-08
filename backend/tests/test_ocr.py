@@ -5,23 +5,21 @@ from __future__ import annotations
 
 import io
 import os
-import struct
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from app.services.ocr import (
+    _NUMBER_PATTERN,
     ConfidenceLevel,
     OcrPage,
     OcrResult,
     OcrUnavailableError,
     OcrWord,
     _classify_word,
-    _NUMBER_PATTERN,
     run_ocr,
 )
-
 
 # ---------------------------------------------------------------------------
 # _NUMBER_PATTERN
@@ -140,7 +138,11 @@ class TestRunOcrPdf:
             total_pages=1,
         )
         with patch("app.services.ocr._extract_docx_text", return_value=fake_result):
-            result = await run_ocr(b"PK\x03\x04stub", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "test.docx")
+            result = await run_ocr(
+                b"PK\x03\x04stub",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "test.docx",
+            )
 
         assert result.source == "direct"
 
@@ -196,8 +198,16 @@ class TestRunOcrGcv:
         )
         with (
             patch.dict("os.environ", {"OCR_PROVIDER": "gcv"}),
-            patch("app.services.ocr._ocr_with_gcv", new_callable=AsyncMock, side_effect=Exception("GCV unavailable")),
-            patch("app.services.ocr._ocr_with_textract", new_callable=AsyncMock, return_value=textract_result),
+            patch(
+                "app.services.ocr._ocr_with_gcv",
+                new_callable=AsyncMock,
+                side_effect=Exception("GCV unavailable"),
+            ),
+            patch(
+                "app.services.ocr._ocr_with_textract",
+                new_callable=AsyncMock,
+                return_value=textract_result,
+            ),
         ):
             result = await run_ocr(b"\x89PNGstub", "image/png", "test.png")
 
@@ -234,6 +244,7 @@ def jpeg_bytes():
 @pytest.fixture
 async def client():
     import fakeredis.aioredis as fakeredis
+
     import app.core.redis as redis_module
     import app.middleware.rate_limit as rl_module
 
@@ -269,7 +280,9 @@ class TestOcrEndpoint:
         )
         with (
             patch("app.api.v1.endpoints.ocr.validate_file") as mock_validate,
-            patch("app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result),
+            patch(
+                "app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result
+            ),
         ):
             from app.services.file_validation import ValidationResult
             mock_validate.return_value = ValidationResult(valid=True)
@@ -297,7 +310,9 @@ class TestOcrEndpoint:
         )
         with (
             patch("app.api.v1.endpoints.ocr.validate_file") as mock_validate,
-            patch("app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result),
+            patch(
+                "app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result
+            ),
         ):
             from app.services.file_validation import ValidationResult
             mock_validate.return_value = ValidationResult(valid=True)
@@ -331,7 +346,6 @@ class TestOcrEndpoint:
     async def test_missing_content_type_returns_400(self, client: AsyncClient):
         # Send without content type header — tricky via multipart but simulate via direct check
         # The endpoint checks file.content_type — mock it
-        from fastapi.testclient import TestClient
         # We just verify our guard clause exists by checking the endpoint code path
         # Real multipart always sets content_type so we test the guard path differently
         response = await client.post(
@@ -357,7 +371,9 @@ class TestOcrEndpoint:
         )
         with (
             patch("app.api.v1.endpoints.ocr.validate_file") as mock_validate,
-            patch("app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result),
+            patch(
+                "app.api.v1.endpoints.ocr.run_ocr", new_callable=AsyncMock, return_value=fake_result
+            ),
         ):
             from app.services.file_validation import ValidationResult
             mock_validate.return_value = ValidationResult(valid=True)

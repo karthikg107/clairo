@@ -41,7 +41,7 @@ async def claim_referral_endpoint(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": exc.code},
-        )
+        ) from exc
 
 
 class ReferralStatsResponse(BaseModel):

@@ -9,17 +9,17 @@ Tests:
 - Daily analysis quota (existing check_rate_limit)
 - Fail-open on Redis error
 """
-import pytest
-import fakeredis.aioredis
 from unittest.mock import AsyncMock, patch
 
+import fakeredis.aioredis
+import pytest
+
 from app.core.rate_limit import (
+    _SENTRY_ALERT_THRESHOLD,
     RateLimitTier,
     check_endpoint_rate_limit,
     check_rate_limit,
-    _SENTRY_ALERT_THRESHOLD,
 )
-
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -179,7 +179,7 @@ def test_flow_endpoints_map_to_analysis_bucket_not_default():
 
 @pytest.mark.asyncio
 async def test_daily_quota_anonymous():
-    for i in range(3):
+    for _i in range(3):
         result = await check_rate_limit("anon_ip_1", RateLimitTier.anonymous)
         assert result.allowed
 
@@ -190,7 +190,7 @@ async def test_daily_quota_anonymous():
 
 @pytest.mark.asyncio
 async def test_daily_quota_pro():
-    for i in range(100):
+    for _i in range(100):
         result = await check_rate_limit("pro_user_1", RateLimitTier.pro)
         assert result.allowed
 
@@ -205,7 +205,9 @@ async def test_daily_quota_pro():
 async def test_endpoint_rate_limit_fail_open_on_redis_error():
     """If Redis is unavailable, requests should be ALLOWED (fail-open)."""
     # Raise directly from _redis_incr_window to avoid coroutine-leak warnings
-    with patch("app.core.rate_limit._redis_incr_window", side_effect=Exception("Redis connection refused")):
+    with patch(
+        "app.core.rate_limit._redis_incr_window", side_effect=Exception("Redis connection refused")
+    ):
         result = await check_endpoint_rate_limit("some_ip", "upload", authenticated=False)
 
     assert result.allowed  # fail-open — never block on Redis error

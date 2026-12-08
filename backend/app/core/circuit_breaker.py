@@ -41,7 +41,7 @@ def _sentry_capture(msg: str, level: str, extra: dict) -> None:
         with sentry_sdk.new_scope() as scope:
             scope.set_extra("analysis_error_data", extra)
             sentry_sdk.capture_message(msg, level=level)
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort; Sentry must never break a request
         pass
 
 

@@ -52,7 +52,9 @@ class Subscription(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     stripe_price_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     stripe_customer_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
-    stripe_subscription_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, index=True
+    )
     current_period_end: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

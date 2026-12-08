@@ -11,16 +11,17 @@ Tests:
 - JWKS cache refresh on key rotation
 - 401 responses never contain system information
 """
+import base64
 import time
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from httpx import AsyncClient, ASGITransport
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from httpx import ASGITransport, AsyncClient
 
 from app.middleware.jwt_auth import JWTAuthMiddleware, _jwks_cache
 
@@ -31,7 +32,7 @@ _PUBLIC_KEY = _PRIVATE_KEY.public_key()
 _KID = "test-key-1"
 _ISSUER = "https://test.clerk.accounts.dev"
 
-import base64
+
 
 def _b64url(n: int) -> str:
     length = (n.bit_length() + 7) // 8

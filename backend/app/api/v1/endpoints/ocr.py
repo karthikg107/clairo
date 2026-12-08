@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from app.core.logging import get_logger
 from app.services.file_validation import AllowedMime, validate_file
-from app.services.ocr import ConfidenceLevel, OcrResult, OcrUnavailableError, run_ocr
+from app.services.ocr import OcrResult, OcrUnavailableError, run_ocr
 
 router = APIRouter()
 logger = get_logger(__name__)

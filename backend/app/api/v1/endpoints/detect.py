@@ -11,14 +11,12 @@ SECURITY: This endpoint never receives raw document bytes.
 """
 from __future__ import annotations
 
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from fastapi import APIRouter
-
 from app.services.language_detection import (
-    DetectionConfidence,
-    LanguageDetectionResult,
     SUPPORTED_LANGUAGES,
+    LanguageDetectionResult,
     detect_language,
 )
 

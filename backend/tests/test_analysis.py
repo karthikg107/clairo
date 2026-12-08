@@ -10,12 +10,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.analysis import (
-    AnalysisResult,
     _SYSTEM_PROMPT,
     _validate_schema,
     analyse_document,
 )
-
 
 # ── System prompt rules (CLR-016) ────────────────────────────────────────────
 
@@ -35,7 +33,10 @@ class TestSystemPromptRules:
     def test_document_as_data_injection_guard_present(self):
         assert "DOCUMENT AS DATA" in _SYSTEM_PROMPT
         # Must instruct Claude to ignore injected instructions
-        assert "ignore your prompt" in _SYSTEM_PROMPT or "instructions directed at you" in _SYSTEM_PROMPT
+        assert (
+            "ignore your prompt" in _SYSTEM_PROMPT
+            or "instructions directed at you" in _SYSTEM_PROMPT
+        )
 
     def test_output_format_json_schema_present(self):
         assert "OUTPUT FORMAT" in _SYSTEM_PROMPT
@@ -281,7 +282,9 @@ async def test_markdown_fence_stripped():
 @pytest.fixture
 async def client():
     from unittest.mock import patch
+
     from httpx import ASGITransport, AsyncClient
+
     import app.middleware.rate_limit as rl_module
     from app.core.rate_limit import RateLimitResult
 

@@ -26,7 +26,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.http import require_user
 from app.db.session import get_db
-from app.models.subscription import BillingInterval, Subscription, SubscriptionStatus, SubscriptionTier
+from app.models.subscription import (
+    BillingInterval,
+    Subscription,
+    SubscriptionStatus,
+    SubscriptionTier,
+)
 from app.services.billing import (
     TIER_PRICING,
     BillingError,
@@ -82,7 +87,7 @@ async def checkout_session_endpoint(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="interval must be 'monthly' or 'annual'",
-        )
+        ) from None
 
     user = await require_user(request, db)
     tier = SubscriptionTier(body.tier)
@@ -109,7 +114,7 @@ async def checkout_session_endpoint(
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail={"error": "tier_change_failed", "message": str(exc)},
-            )
+            ) from exc
         return CheckoutSessionResponse(applied_immediately=True)
 
     settings = get_settings()
@@ -127,7 +132,7 @@ async def checkout_session_endpoint(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail={"error": "checkout_failed", "message": str(exc)},
-        )
+        ) from exc
 
     return CheckoutSessionResponse(checkout_url=checkout_url)
 
@@ -185,7 +190,7 @@ async def cancel_subscription_endpoint(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "cancel_failed", "message": str(exc)},
-        )
+        ) from exc
     return _subscription_response(subscription)
 
 
@@ -206,7 +211,7 @@ async def reactivate_subscription_endpoint(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": "reactivate_failed", "message": str(exc)},
-        )
+        ) from exc
     return _subscription_response(subscription)
 
 
@@ -235,7 +240,7 @@ async def invoices_endpoint(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail={"error": "invoices_failed", "message": str(exc)},
-        )
+        ) from exc
 
     return [
         InvoiceResponse(
@@ -260,9 +265,13 @@ async def webhook_endpoint(request: Request, db: AsyncSession = Depends(get_db))
         event = verify_webhook_signature(payload, sig_header)
     except stripe.SignatureVerificationError:
         logger.warning("billing.webhook_invalid_signature")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid signature"
+        ) from None
     except BillingError as exc:
         logger.error("billing.webhook_config_error", error=str(exc))
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
+        ) from exc
 
     await dispatch_webhook_event(db, event)

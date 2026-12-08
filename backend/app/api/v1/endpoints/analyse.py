@@ -196,12 +196,12 @@ async def analyse_endpoint(body: AnalyseRequest, request: Request) -> AnalyseRes
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail={"error": "analysis_unavailable", "message": str(exc)},
-            )
+            ) from exc
         except ValueError as exc:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail={"error": "analysis_failed", "message": str(exc)},
-            )
+            ) from exc
     finally:
         # CLR-032: purge document from memory immediately — runs on every
         # path above, including the quota-exceeded and error branches.

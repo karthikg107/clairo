@@ -8,11 +8,10 @@ analysis endpoint by checking this result first).
 """
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException, status
+from pydantic import BaseModel, Field
 
 from app.services.document_type import (
-    DocumentType,
     DocumentTypeResult,
     detect_document_type,
 )
@@ -55,7 +54,7 @@ async def classify_endpoint(body: ClassifyRequest) -> ClassifyResponse:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={"error": "classification_failed", "message": str(exc)},
-        )
+        ) from exc
 
     return ClassifyResponse(
         document_type=result.document_type.value,

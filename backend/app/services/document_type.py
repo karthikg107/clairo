@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import dataclass
 from enum import Enum
 
 import anthropic
-import structlog
 
 from app.core.logging import get_logger
 from app.core.secrets import get_secret
@@ -158,7 +158,6 @@ def _first_500_words(text: str) -> str:
 
 # ── Result dataclass ──────────────────────────────────────────────────────────
 
-from dataclasses import dataclass
 
 @dataclass
 class DocumentTypeResult:
@@ -208,7 +207,7 @@ async def detect_document_type(text: str) -> DocumentTypeResult:
         doc_type = DocumentType(type_str)
     except ValueError:
         log.error("document_type.unknown_type", received=type_str)
-        raise ValueError(f"Unknown document type from Claude: {type_str!r}")
+        raise ValueError(f"Unknown document type from Claude: {type_str!r}") from None
 
     confidence = float(parsed.get("confidence", 0.0))
     reasoning = str(parsed.get("reasoning", ""))[:200]

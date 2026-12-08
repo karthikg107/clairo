@@ -1,14 +1,15 @@
 """Tests for file validation service — no ClamAV or disk needed."""
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 
 from app.services.file_validation import (
-    validate_file,
-    _check_size,
-    _check_mime,
-    _check_magic,
     MAX_FILE_BYTES,
     AllowedMime,
+    _check_magic,
+    _check_mime,
+    _check_size,
+    validate_file,
 )
 
 # ── Magic bytes fixtures ──────────────────────────────────────────────────────

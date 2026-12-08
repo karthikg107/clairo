@@ -19,7 +19,6 @@ from __future__ import annotations
 import json
 import logging
 from io import StringIO
-from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import fakeredis.aioredis
@@ -118,6 +117,7 @@ def patch_analysis_error(fake_redis_store):
 def test_del_in_analyse_endpoint_source():
     """CLR-032: del verified_text must exist in analyse_endpoint."""
     import inspect
+
     from app.api.v1.endpoints.analyse import analyse_endpoint
     source = inspect.getsource(analyse_endpoint)
     assert "del verified_text" in source, (
@@ -128,6 +128,7 @@ def test_del_in_analyse_endpoint_source():
 def test_del_in_finally_block():
     """CLR-032: del verified_text must be inside the finally block."""
     import inspect
+
     from app.api.v1.endpoints.analyse import analyse_endpoint
     source = inspect.getsource(analyse_endpoint)
     finally_idx = source.index("finally:")
@@ -140,6 +141,7 @@ def test_del_in_finally_block():
 def test_ocr_endpoint_deletes_data():
     """CLR-032: OCR endpoint must del data after processing."""
     import inspect
+
     from app.api.v1.endpoints.ocr import ocr_endpoint
     source = inspect.getsource(ocr_endpoint)
     assert "del data" in source, (
@@ -150,6 +152,7 @@ def test_ocr_endpoint_deletes_data():
 def test_analysis_service_never_logs_verified_text():
     """CLR-032: analyse_document must not log the text variable directly."""
     import inspect
+
     import app.services.analysis as mod
     source = inspect.getsource(mod)
     # text_chars (length) is acceptable; text content is not
@@ -158,11 +161,11 @@ def test_analysis_service_never_logs_verified_text():
     # Verify verified_text is not passed to any log call
     # (crude but catches obvious mistakes)
     lines_with_log = [
-        l for l in source.splitlines()
-        if ("logger." in l or "log." in l) and "verified_text" in l
+        line for line in source.splitlines()
+        if ("logger." in line or "log." in line) and "verified_text" in line
     ]
     assert not lines_with_log, (
-        f"CRITICAL CLR-032: verified_text referenced in log call:\n"
+        "CRITICAL CLR-032: verified_text referenced in log call:\n"
         + "\n".join(lines_with_log)
     )
 
@@ -170,6 +173,7 @@ def test_analysis_service_never_logs_verified_text():
 def test_verified_text_not_in_system_prompt():
     """CLR-032/CLR-016: verified_text must go to user message, not system prompt."""
     import inspect
+
     import app.services.analysis as mod
     source = inspect.getsource(mod)
     # Find the system= kwarg usage
@@ -212,7 +216,8 @@ async def test_sentinel_not_in_logs_on_error(patch_analysis_error):
     from app.services.analysis import analyse_document
 
     with _LogCapture() as cap:
-        with pytest.raises(Exception):
+        # Any failure path counts; this test checks the logs, not the error type.
+        with pytest.raises(Exception):  # noqa: B017, PT011
             await analyse_document(
                 verified_text=SENTINEL,
                 doc_language="en",
@@ -243,7 +248,9 @@ async def test_sentinel_not_in_redis_after_success(patch_analysis, fake_redis_st
     async for key in fake_redis_store.scan_iter("*"):
         value = await fake_redis_store.get(key)
         if value:
-            value_str = value.decode("utf-8", errors="replace") if isinstance(value, bytes) else str(value)
+            value_str = (
+                value.decode("utf-8", errors="replace") if isinstance(value, bytes) else str(value)
+            )
             assert SENTINEL not in value_str, (
                 f"CRITICAL CLR-032: Document content found in Redis key {key!r}!\n"
                 f"Value: {value_str[:200]}"

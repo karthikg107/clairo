@@ -11,7 +11,7 @@ SECURITY:
 - Acceptance recorded in audit_log (write-only)
 - No document content involved here
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db
 from app.models.audit_log import AuditLog
-from app.models.user import User, CURRENT_TOS_VERSION
+from app.models.user import CURRENT_TOS_VERSION, User
 
 logger = structlog.get_logger(__name__)
 
@@ -110,7 +110,7 @@ async def accept_consent(
             detail="User record not found. Complete sign-up first.",
         )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Idempotent: only write if not already accepted at current version
     if not user.has_accepted_current_tos:

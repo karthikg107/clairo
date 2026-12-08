@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import io
-import struct
 from dataclasses import dataclass
 from enum import Enum
 
@@ -108,7 +107,7 @@ async def _check_clamav(data: bytes) -> ValidationResult:
             lambda: cd.instream(io.BytesIO(data)),
         )
         stream_result = result.get("stream", ("OK", None))
-        status, virus_name = stream_result[0], stream_result[1]
+        status = stream_result[0]
 
         if status != "OK":
             logger.warning(

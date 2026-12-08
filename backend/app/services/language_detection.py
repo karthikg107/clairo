@@ -13,7 +13,6 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 
-import structlog
 from langdetect import DetectorFactory, LangDetectException, detect_langs
 
 from app.core.logging import get_logger

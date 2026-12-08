@@ -10,14 +10,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from app.services.document_type import (
-    DocumentType,
     PERMITTED_TYPES,
-    PROHIBITED_TYPES,
     PROHIBITED_REFERRALS,
+    PROHIBITED_TYPES,
+    DocumentType,
     _first_500_words,
     detect_document_type,
 )
-
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -48,7 +47,7 @@ class TestDocumentTypeEnum:
             assert t in PROHIBITED_REFERRALS, f"Missing referral for {t}"
 
     def test_referrals_have_required_fields(self):
-        for t, ref in PROHIBITED_REFERRALS.items():
+        for _t, ref in PROHIBITED_REFERRALS.items():
             assert "org" in ref
             assert "url" in ref
             assert "reason_key" in ref
@@ -107,7 +106,7 @@ async def test_employment_classified():
     assert result.is_prohibited is False
 
 
-@pytest.mark.parametrize("prohibited_type,expected_referral_org", [
+@pytest.mark.parametrize(("prohibited_type", "expected_referral_org"), [
     ("court_order", "Legal Aid Society"),
     ("immigration", "UNHCR"),
     ("medical_consent", "Patient Advocate Foundation"),
@@ -184,7 +183,9 @@ async def test_prohibited_has_no_quota_decrement_marker():
 @pytest.fixture
 async def client():
     from unittest.mock import patch
+
     from httpx import ASGITransport, AsyncClient
+
     import app.middleware.rate_limit as rl_module
     from app.core.rate_limit import RateLimitResult
 
@@ -199,8 +200,10 @@ async def client():
 
 @pytest.mark.asyncio
 async def test_classify_endpoint_rental(client):
-    with patch("app.api.v1.endpoints.classify.detect_document_type", new_callable=AsyncMock) as mock_dt:
-        from app.services.document_type import DocumentTypeResult, DocumentType
+    with patch(
+        "app.api.v1.endpoints.classify.detect_document_type", new_callable=AsyncMock
+    ) as mock_dt:
+        from app.services.document_type import DocumentType, DocumentTypeResult
         mock_dt.return_value = DocumentTypeResult(
             document_type=DocumentType.RENTAL,
             is_prohibited=False,
@@ -219,8 +222,14 @@ async def test_classify_endpoint_rental(client):
 
 @pytest.mark.asyncio
 async def test_classify_endpoint_prohibited_returns_referral(client):
-    with patch("app.api.v1.endpoints.classify.detect_document_type", new_callable=AsyncMock) as mock_dt:
-        from app.services.document_type import DocumentTypeResult, DocumentType, PROHIBITED_REFERRALS
+    with patch(
+        "app.api.v1.endpoints.classify.detect_document_type", new_callable=AsyncMock
+    ) as mock_dt:
+        from app.services.document_type import (
+            PROHIBITED_REFERRALS,
+            DocumentType,
+            DocumentTypeResult,
+        )
         mock_dt.return_value = DocumentTypeResult(
             document_type=DocumentType.IMMIGRATION,
             is_prohibited=True,
