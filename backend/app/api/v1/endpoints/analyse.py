@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from app.api.v1.endpoints.quota import QuotaResponse
-from app.core.http import get_clerk_id, get_client_ip
+from app.core.http import get_clerk_id, get_client_ip, get_verified_clerk_id
 from app.core.redis import flush_analysis_cache
 from app.db.session import get_session_factory
 from app.models.analysis import Analysis, DocumentType
@@ -36,6 +36,7 @@ from app.services.analysis import AnalysisResult, AnalysisServiceError, analyse_
 from app.services.document_type import PERMITTED_TYPES
 from app.services.quota import check_quota, consume_quota
 from app.services.referrals import complete_referral_for_clerk_id
+from app.services.users import ensure_user
 
 logger = structlog.get_logger(__name__)
 
@@ -165,6 +166,7 @@ async def analyse_endpoint(body: AnalyseRequest, request: Request) -> AnalyseRes
       the user their quota.
     """
     clerk_id = get_clerk_id(request)
+    await ensure_user(get_verified_clerk_id(request))
     anonymous_id = request.headers.get("X-Anonymous-Id")
     ip = get_client_ip(request)
 

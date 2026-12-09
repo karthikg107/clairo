@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.http import get_clerk_id, require_user
 from app.db.session import get_db
 from app.models.audit_log import AuditLog
 from app.models.user import CURRENT_TOS_VERSION, User
@@ -45,14 +46,8 @@ class ConsentAcceptResponse(BaseModel):
 
 
 def _get_clerk_id(request: Request) -> str:
-    """
-    Extract clerk_id from request state (set by JWTMiddleware, CLR-031).
-    Until CLR-031 lands, falls back to X-Clerk-User-Id header (dev only).
-    """
-    clerk_id: str | None = getattr(request.state, "clerk_id", None)
-    if not clerk_id:
-        # Dev fallback — CLR-031 middleware will populate request.state.clerk_id
-        clerk_id = request.headers.get("X-Clerk-User-Id")
+    """Authenticated Clerk id (see app.core.http.get_clerk_id), or 401."""
+    clerk_id = get_clerk_id(request)
     if not clerk_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -92,7 +87,7 @@ async def accept_consent(
     request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> ConsentAcceptResponse:
-    clerk_id = _get_clerk_id(request)
+    _get_clerk_id(request)  # 401 before anything else if unauthenticated
 
     # Reject if client sent a stale version (e.g. cached old page)
     if payload.tos_version != CURRENT_TOS_VERSION:
@@ -101,14 +96,8 @@ async def accept_consent(
             detail=f"Stale TOS version. Please reload and accept version {CURRENT_TOS_VERSION}.",
         )
 
-    result = await db.execute(select(User).where(User.clerk_id == clerk_id))
-    user: User | None = result.scalar_one_or_none()
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User record not found. Complete sign-up first.",
-        )
+    # Provisions the User row on first sign-in (404 only for dev-header ids)
+    user: User = await require_user(request, db)
 
     now = datetime.now(UTC)
 
