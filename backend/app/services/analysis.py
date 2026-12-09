@@ -53,7 +53,9 @@ from app.core.secrets import get_secret
 
 logger = get_logger(__name__)
 
-CLAUDE_TIMEOUT_SECONDS = 30.0
+# Override with LLM_TIMEOUT_SECONDS for slow local models (e.g. Ollama), which
+# can take a minute or more to generate a full analysis.
+CLAUDE_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
 
 # ── LLM provider switch (local-dev convenience) ───────────────────────────────
 # Default and production path is Anthropic Claude. Setting LLM_PROVIDER=openai
