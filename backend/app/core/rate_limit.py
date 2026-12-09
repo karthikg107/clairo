@@ -14,7 +14,6 @@ Sentry alert fires when any IP exceeds 50 requests/hr on any endpoint.
 """
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from enum import Enum
 
@@ -32,7 +31,7 @@ def _sentry_capture(msg: str, extra: dict) -> None:
         with sentry_sdk.new_scope() as scope:
             scope.set_extra("rate_limit_data", extra)
             sentry_sdk.capture_message(msg, level="warning")
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort; Sentry must never break a request
         pass
 
 
@@ -130,7 +129,9 @@ async def check_rate_limit(
         )
     except Exception as exc:
         logger.error("rate_limit.redis_error", identifier=identifier, error=str(exc))
-        return RateLimitResult(allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_DAY)
+        return RateLimitResult(
+            allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_DAY
+        )
 
 
 async def check_endpoint_rate_limit(
@@ -158,7 +159,12 @@ async def check_endpoint_rate_limit(
             )
             _sentry_capture(
                 f"Rate limit alert: {identifier} hit {count} req/hr on /{endpoint}",
-                extra={"identifier": identifier, "endpoint": endpoint, "count": count, "limit": limit},
+                extra={
+                    "identifier": identifier,
+                    "endpoint": endpoint,
+                    "count": count,
+                    "limit": limit,
+                },
             )
 
         if not allowed:
@@ -178,7 +184,9 @@ async def check_endpoint_rate_limit(
         )
     except Exception as exc:
         logger.error("rate_limit.endpoint_redis_error", identifier=identifier, error=str(exc))
-        return RateLimitResult(allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_HOUR)
+        return RateLimitResult(
+            allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_HOUR
+        )
 
 
 async def check_upload_rate_limit(identifier: str, *, paid: bool) -> RateLimitResult:
@@ -198,7 +206,9 @@ async def check_upload_rate_limit(identifier: str, *, paid: bool) -> RateLimitRe
         )
     except Exception as exc:
         logger.error("rate_limit.upload_redis_error", identifier=identifier, error=str(exc))
-        return RateLimitResult(allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_HOUR)
+        return RateLimitResult(
+            allowed=True, limit=limit, remaining=limit, reset_in_seconds=_SECONDS_PER_HOUR
+        )
 
 
 async def record_auth_failure(identifier: str) -> int:

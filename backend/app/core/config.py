@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # AWS
     aws_region: str = "us-east-1"
-    aws_secret_prefix: str = "clairo"  # e.g. clairo/anthropic
+    aws_secret_prefix: str = "clairo"  # noqa: S105 — name prefix, e.g. clairo/anthropic
 
     # CORS — clairo.app + localhost, plus any EXTRA_CORS_ORIGINS (local dev)
     cors_origins: list[str] = Field(default_factory=_default_cors_origins)

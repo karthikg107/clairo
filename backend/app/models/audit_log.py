@@ -9,12 +9,11 @@ SECURITY:
 import uuid
 from typing import Any
 
-from sqlalchemy import ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, String, Text, func
 from sqlalchemy.dialects.postgresql import INET, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, UUIDPrimaryKeyMixin
-from sqlalchemy import DateTime, func
 
 
 class AuditLog(Base, UUIDPrimaryKeyMixin):

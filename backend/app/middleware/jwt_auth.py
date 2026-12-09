@@ -164,7 +164,7 @@ class JWTAuthMiddleware(BaseHTTPMiddleware):
                         f"from {ip} in 5 minutes"
                     ),
                 )
-        except Exception:
+        except Exception:  # noqa: S110 — best-effort alerting must never break auth
             pass
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:

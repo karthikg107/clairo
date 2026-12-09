@@ -71,7 +71,7 @@ async def create_share_link_endpoint(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": "analysis_not_found", "message": "Analysis not found."},
-        )
+        ) from None
     return ShareLinkResponse(
         share_id=str(link.id),
         share_path=f"/s/{link.id}",
@@ -92,7 +92,7 @@ async def revoke_share_link_endpoint(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": "share_not_found", "message": "Share link not found."},
-        )
+        ) from None
 
 
 @router.get("/shared/{share_id}")
@@ -119,6 +119,6 @@ async def shared_analysis_endpoint(
     try:
         payload = await get_shared_analysis(db, share_id=share_id)
     except ShareLinkNotFoundError:
-        raise _NOT_FOUND
+        raise _NOT_FOUND from None
 
     return payload

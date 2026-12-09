@@ -1,9 +1,7 @@
 """Tests for model definitions — no DB connection needed."""
-import inspect
-import pytest
 from sqlalchemy import inspect as sa_inspect
 
-from app.models import Base, User, Subscription, Analysis, AuditLog
+from app.models import Analysis, AuditLog, Base, Subscription, User
 
 
 def column_names(model) -> set[str]:

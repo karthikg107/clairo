@@ -3,17 +3,15 @@ Tests for CLR-012 — Language detection service and endpoint.
 """
 from __future__ import annotations
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 from app.services.language_detection import (
     DetectionConfidence,
-    LanguageDetectionResult,
-    SUPPORTED_LANGUAGES,
     _normalise,
     detect_language,
 )
-
 
 # ── _normalise ────────────────────────────────────────────────────────────────
 
@@ -146,7 +144,11 @@ class TestDetectLanguage:
 
     def test_langdetect_exception_returns_insufficient(self):
         from langdetect import LangDetectException
-        with patch("app.services.language_detection.detect_langs", side_effect=LangDetectException(0, "fail")):
+
+        with patch(
+            "app.services.language_detection.detect_langs",
+            side_effect=LangDetectException(0, "fail"),
+        ):
             text = "a" * 100
             result = detect_language(text)
         assert result.confidence == DetectionConfidence.INSUFFICIENT
@@ -157,10 +159,11 @@ class TestDetectLanguage:
 
 @pytest.fixture
 async def client():
-    import app.core.redis as redis_module
-    import app.middleware.rate_limit as rl_module
-    from unittest.mock import patch, AsyncMock
+    from unittest.mock import patch
+
     from httpx import ASGITransport, AsyncClient
+
+    import app.middleware.rate_limit as rl_module
     from app.core.rate_limit import RateLimitResult
 
     async def _mock_check_rate(*args, **kwargs):
@@ -218,7 +221,10 @@ class TestDetectLanguageEndpoint:
     async def test_invalid_language_code_returns_422(self, client):
         r = await client.post(
             "/api/v1/detect-language",
-            json={"text": self.ENGLISH_CONTRACT, "user_selected_code": "not-a-valid-bcp47-code-toolong"},
+            json={
+                "text": self.ENGLISH_CONTRACT,
+                "user_selected_code": "not-a-valid-bcp47-code-toolong",
+            },
         )
         assert r.status_code == 422
 

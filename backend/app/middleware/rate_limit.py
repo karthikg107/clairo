@@ -20,7 +20,11 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.http import get_client_ip
 from app.core.logging import get_logger
-from app.core.rate_limit import RateLimitTier, check_endpoint_rate_limit, check_rate_limit
+from app.core.rate_limit import (  # noqa: F401 — tests patch these names on this module
+    RateLimitTier,
+    check_endpoint_rate_limit,
+    check_rate_limit,
+)
 from app.core.security_events import EVENT_RATE_LIMIT_HIT, log_security_event
 
 logger = get_logger(__name__)

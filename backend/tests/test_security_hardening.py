@@ -21,11 +21,10 @@ from app.middleware.hardening import (
     _first_suspicious,
 )
 
-
 # ── Suspicious-pattern firewall: unit level ───────────────────────────────────
 
 @pytest.mark.parametrize(
-    "payload,expected",
+    ("payload", "expected"),
     [
         ("/api/v1/health?q=' OR 1=1", "sqli_or_1"),
         ("/api/v1/health?q=UNION SELECT password FROM users", "sqli_union"),

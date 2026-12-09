@@ -1,6 +1,5 @@
 """Health check endpoints."""
 import time
-from typing import Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel

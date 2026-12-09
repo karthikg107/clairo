@@ -1,9 +1,9 @@
 """Tests for Redis cache and rate limiting — uses fakeredis (no live Redis needed)."""
-import pytest
 import fakeredis.aioredis as fakeredis
+import pytest
 
-import app.core.redis as redis_module
 import app.core.rate_limit as rl_module
+import app.core.redis as redis_module
 
 
 @pytest.fixture(autouse=True)
@@ -43,11 +43,11 @@ async def test_analysis_cache_roundtrip():
 
 
 async def test_analysis_cache_never_stores_content():
-    """SECURITY: ensure result_json with forbidden keys is structurally rejected by caller convention."""
+    """SECURITY: result_json with forbidden keys is structurally rejected by caller convention."""
     # The cache layer itself is key-agnostic; security is enforced at the service layer.
     # This test documents the contract: only these keys are permitted in result_json.
     permitted_keys = {"summary", "flags", "clauses", "risk_score", "language_detected"}
-    sample = {k: "value" for k in permitted_keys}
+    sample = dict.fromkeys(permitted_keys, "value")
     await redis_module.cache_analysis("sec-test", sample)
     cached = await redis_module.get_cached_analysis("sec-test")
     assert set(cached.keys()) <= permitted_keys
@@ -82,7 +82,7 @@ async def test_rate_limit_allows_within_limit(fake_redis):
 
 
 async def test_rate_limit_blocks_when_exceeded(fake_redis):
-    from app.core.rate_limit import RateLimitTier, check_rate_limit, DAILY_LIMITS
+    from app.core.rate_limit import DAILY_LIMITS, RateLimitTier, check_rate_limit
 
     limit = DAILY_LIMITS[RateLimitTier.anonymous]  # 3
     for _ in range(limit):
@@ -103,7 +103,7 @@ async def test_rate_limit_tiers_have_correct_limits():
 
 
 async def test_rate_limit_different_users_independent(fake_redis):
-    from app.core.rate_limit import RateLimitTier, check_rate_limit, DAILY_LIMITS
+    from app.core.rate_limit import DAILY_LIMITS, RateLimitTier, check_rate_limit
 
     limit = DAILY_LIMITS[RateLimitTier.anonymous]
     for _ in range(limit):
