@@ -1,7 +1,7 @@
 /**
  * CLR-054 — upload → analysis flow route (/upload).
  *
- * Public: anonymous visitors get 2 lifetime free analyses (CLR-025,
+ * Public: anonymous visitors get 2 free analyses per week (CLR-025,
  * tracked by device id + IP) — forcing sign-in here would contradict
  * that design, so the middleware exempts /upload from Clerk protection.
  */

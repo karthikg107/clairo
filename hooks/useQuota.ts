@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * CLR-025 — Free tier lifetime quota (2 free analyses per user).
+ * CLR-025 — Free tier weekly quota (2 free analyses per week).
  *
  * Authenticated users are tracked server-side by their account.
  * Anonymous users are tracked by BOTH an anonymous device id

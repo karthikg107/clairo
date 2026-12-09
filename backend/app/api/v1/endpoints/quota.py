@@ -1,5 +1,5 @@
 """
-CLR-025 — Free tier lifetime quota status.
+CLR-025 — Free tier weekly quota status.
 
 GET /api/v1/quota — read-only check, does NOT consume quota.
 Consumption happens automatically inside POST /api/v1/analyse after a
@@ -31,7 +31,7 @@ class QuotaResponse(BaseModel):
     "/quota",
     response_model=QuotaResponse,
     tags=["quota"],
-    summary="Check free-tier lifetime quota status",
+    summary="Check free-tier weekly quota status",
 )
 async def quota_endpoint(request: Request) -> QuotaResponse:
     status = await check_quota(

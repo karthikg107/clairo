@@ -19,7 +19,7 @@ import pytest
 
 from app.models.referral import MAX_REFERRAL_BONUSES, Referral
 from app.models.user import User
-from app.services.quota import FREE_LIFETIME_LIMIT, _status_for_user
+from app.services.quota import FREE_WEEKLY_LIMIT, _status_for_user
 from app.services.referrals import (
     ReferralError,
     claim_referral,
@@ -61,6 +61,7 @@ def _make_user(bonus: int = 0, used: int = 0) -> User:
         clerk_id=f"user_{uuid.uuid4().hex[:8]}",
         email=f"{uuid.uuid4().hex[:8]}@example.com",
         free_analyses_used=used,
+        free_period_started_at=datetime.now(UTC) if used else None,
         bonus_analyses=bonus,
     )
     u.subscription = None
@@ -207,18 +208,18 @@ def test_bonus_analyses_extend_free_tier_limit():
 
     status = _status_for_user(user)
 
-    assert status.limit == FREE_LIFETIME_LIMIT + 3
+    assert status.limit == FREE_WEEKLY_LIMIT + 3
     assert status.allowed is True
-    assert status.remaining == FREE_LIFETIME_LIMIT + 3 - used
+    assert status.remaining == max(0, FREE_WEEKLY_LIMIT - used) + 3
 
 
 def test_zero_bonus_keeps_original_limit():
     # At the limit with no bonus → blocked.
-    user = _make_user(bonus=0, used=FREE_LIFETIME_LIMIT)
+    user = _make_user(bonus=0, used=FREE_WEEKLY_LIMIT)
 
     status = _status_for_user(user)
 
-    assert status.limit == FREE_LIFETIME_LIMIT
+    assert status.limit == FREE_WEEKLY_LIMIT
     assert status.allowed is False
 
 

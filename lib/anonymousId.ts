@@ -1,5 +1,5 @@
 /**
- * CLR-025 — Anonymous device identifier for free-tier lifetime quota tracking.
+ * CLR-025 — Anonymous device identifier for free-tier weekly quota tracking.
  *
  * Persisted in localStorage so an anonymous user's free-analysis count
  * survives page reloads and new sessions. Sent to the backend as the

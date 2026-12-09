@@ -298,9 +298,9 @@
     "tiers": {
       "free": {
         "name": "Free",
-        "description": "Experimente o Clairo com duas análises, grátis.",
+        "description": "Experimente o Clairo com duas análises por semana, grátis.",
         "features": [
-          "2 análises gratuitas",
+          "2 análises gratuitas por semana",
           "8 idiomas suportados",
           "Explicações de cláusulas em linguagem simples"
         ]
@@ -344,12 +344,12 @@
       "other": "Outro"
     },
     "usage": {
-      "label": "Análises gratuitas usadas",
+      "label": "Análises gratuitas usadas esta semana",
       "used_of_limit": "{used} de {limit} usadas",
       "unlimited": "Análises ilimitadas no seu plano"
     },
     "upgrade_banner": {
-      "heading": "Você usou todas as suas análises gratuitas",
+      "heading": "Você usou todas as suas análises gratuitas desta semana",
       "body": "Faça upgrade para continuar analisando contratos sem limites.",
       "cta": "Ver planos"
     },
@@ -492,7 +492,7 @@
       "headline": "Entenda qualquer contrato. Em qualquer idioma.",
       "subheadline": "O Clairo explica contratos de aluguel, trabalho e freelance em palavras simples — no idioma em que você realmente pensa.",
       "cta": "Analise seu contrato",
-      "cta_hint": "Grátis — sem cartão. 2 análises gratuitas."
+      "cta_hint": "Grátis — sem cartão. 2 análises gratuitas toda semana."
     },
     "trust": {
       "aria_label": "Compromissos de privacidade",
@@ -615,8 +615,8 @@
     "processing": "Lendo seu documento…",
     "analysing": "Analisando seu contrato…",
     "quota": {
-      "heading": "Você usou suas análises gratuitas",
-      "body": "Faça upgrade para continuar analisando contratos sem limites — ou ganhe análises bônus convidando amigos.",
+      "heading": "Você usou suas análises gratuitas desta semana",
+      "body": "Você receberá 2 novas análises gratuitas 7 dias após a primeira. Faça upgrade para continuar analisando contratos sem limites — ou ganhe análises bônus convidando amigos.",
       "cta": "Ver planos"
     },
     "error": {

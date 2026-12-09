@@ -56,7 +56,7 @@ _SECONDS_PER_HOUR = 3_600
 # (anonymous_limit, authenticated_limit)
 #
 # These are ABUSE-PREVENTION ceilings, not the product's free-tier gate —
-# that gate is the lifetime analysis quota enforced in the analyse endpoint
+# that gate is the weekly free analysis quota enforced in the analyse endpoint
 # (anonymous = 2 free analyses). So these must be generous enough never to
 # block legitimate use. A single analysis run makes one call each to
 # ocr + classify + analyse, so those share a dedicated "analysis" bucket

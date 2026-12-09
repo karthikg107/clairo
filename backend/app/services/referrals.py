@@ -11,8 +11,8 @@ Flow:
      MAX_REFERRAL_BONUSES earned bonuses; the referred user's single bonus
      is unconditional on completion.
 
-Bonus analyses extend the free-tier lifetime limit (see quota.py:
-limit = FREE_LIFETIME_LIMIT + user.bonus_analyses).
+Bonus analyses are a one-time pool on top of the weekly free allowance:
+they are spent only once the week's 2 free analyses are used (see quota.py).
 
 Completion is best-effort from the analyse endpoint (own session, never
 blocks or fails the analysis response) — same convention as

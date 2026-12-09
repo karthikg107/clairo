@@ -298,9 +298,9 @@
     "tiers": {
       "free": {
         "name": "Free",
-        "description": "Prueba Clairo con dos análisis, gratis.",
+        "description": "Prueba Clairo con dos análisis por semana, gratis.",
         "features": [
-          "2 análisis gratuitos",
+          "2 análisis gratuitos por semana",
           "8 idiomas disponibles",
           "Explicaciones de cláusulas en lenguaje sencillo"
         ]
@@ -344,12 +344,12 @@
       "other": "Otro"
     },
     "usage": {
-      "label": "Análisis gratuitos usados",
+      "label": "Análisis gratuitos usados esta semana",
       "used_of_limit": "{used} de {limit} usados",
       "unlimited": "Análisis ilimitados en su plan"
     },
     "upgrade_banner": {
-      "heading": "Ha usado todos sus análisis gratuitos",
+      "heading": "Ha usado todos sus análisis gratuitos de esta semana",
       "body": "Actualice para seguir analizando contratos sin límites.",
       "cta": "Ver planes"
     },
@@ -492,7 +492,7 @@
       "headline": "Entiende cualquier contrato. En cualquier idioma.",
       "subheadline": "Clairo explica contratos de alquiler, trabajo y freelance en palabras sencillas — en el idioma en el que realmente piensas.",
       "cta": "Analiza tu contrato",
-      "cta_hint": "Gratis — sin tarjeta. 2 análisis gratuitos."
+      "cta_hint": "Gratis — sin tarjeta. 2 análisis gratuitos cada semana."
     },
     "trust": {
       "aria_label": "Compromisos de privacidad",
@@ -615,8 +615,8 @@
     "processing": "Leyendo tu documento…",
     "analysing": "Analizando tu contrato…",
     "quota": {
-      "heading": "Has usado tus análisis gratuitos",
-      "body": "Mejora tu plan para seguir analizando contratos sin límites — o gana análisis extra invitando a amigos.",
+      "heading": "Has usado tus análisis gratuitos de esta semana",
+      "body": "Recibirás 2 análisis gratuitos nuevos 7 días después del primero. Mejora tu plan para seguir analizando contratos sin límites — o gana análisis extra invitando a amigos.",
       "cta": "Ver planes"
     },
     "error": {
