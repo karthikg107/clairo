@@ -176,6 +176,9 @@ async def export_account_data(
             "output_language": user.output_language,
             "country": user.country,
             "free_analyses_used": user.free_analyses_used,
+            "free_period_started_at": (
+                user.free_period_started_at.isoformat() if user.free_period_started_at else None
+            ),
             "bonus_analyses": user.bonus_analyses,
             "created_at": user.created_at.isoformat(),
         },

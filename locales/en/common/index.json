@@ -298,9 +298,9 @@
     "tiers": {
       "free": {
         "name": "Free",
-        "description": "Try Clairo with two analyses, on us.",
+        "description": "Try Clairo with two analyses a week, on us.",
         "features": [
-          "2 free analyses",
+          "2 free analyses per week",
           "8 languages supported",
           "Plain-language clause explanations"
         ]
@@ -336,12 +336,12 @@
       "other": "Other"
     },
     "usage": {
-      "label": "Free analyses used",
+      "label": "Free analyses used this week",
       "used_of_limit": "{used} of {limit} used",
       "unlimited": "Unlimited analyses on your plan"
     },
     "upgrade_banner": {
-      "heading": "You've used all your free analyses",
+      "heading": "You've used this week's free analyses",
       "body": "Upgrade to keep analysing contracts without limits.",
       "cta": "View plans"
     },
@@ -484,7 +484,7 @@
       "headline": "Understand any contract. In any language.",
       "subheadline": "Clairo explains rental, job, and freelance contracts in plain words — in the language you actually think in.",
       "cta": "Analyse your contract",
-      "cta_hint": "Free — no card needed. 2 free analyses."
+      "cta_hint": "Free — no card needed. 2 free analyses every week."
     },
     "trust": {
       "aria_label": "Privacy commitments",
@@ -607,8 +607,8 @@
     "processing": "Reading your document…",
     "analysing": "Analysing your contract…",
     "quota": {
-      "heading": "You've used your free analyses",
-      "body": "Upgrade to keep analysing contracts without limits — or earn bonus analyses by inviting friends.",
+      "heading": "You've used this week's free analyses",
+      "body": "You get 2 new free analyses 7 days after your first one. Upgrade to keep analysing contracts without limits — or earn bonus analyses by inviting friends.",
       "cta": "View plans"
     },
     "error": {

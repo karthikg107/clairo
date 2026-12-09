@@ -298,9 +298,9 @@
     "tiers": {
       "free": {
         "name": "Free",
-        "description": "Testen Sie Clairo mit zwei Analysen, kostenlos.",
+        "description": "Testen Sie Clairo mit zwei Analysen pro Woche, kostenlos.",
         "features": [
-          "2 kostenlose Analysen",
+          "2 kostenlose Analysen pro Woche",
           "8 Sprachen verfügbar",
           "Klauseln in einfacher Sprache erklärt"
         ]
@@ -340,12 +340,12 @@
       "other": "Andere"
     },
     "usage": {
-      "label": "Kostenlose Analysen verwendet",
+      "label": "Diese Woche verwendete kostenlose Analysen",
       "used_of_limit": "{used} von {limit} verwendet",
       "unlimited": "Unbegrenzte Analysen in Ihrem Plan"
     },
     "upgrade_banner": {
-      "heading": "Sie haben alle kostenlosen Analysen aufgebraucht",
+      "heading": "Sie haben die kostenlosen Analysen dieser Woche aufgebraucht",
       "body": "Upgraden Sie, um Verträge ohne Limit zu analysieren.",
       "cta": "Pläne ansehen"
     },
@@ -488,7 +488,7 @@
       "headline": "Verstehen Sie jeden Vertrag. In jeder Sprache.",
       "subheadline": "Clairo erklärt Miet-, Arbeits- und Freelance-Verträge in einfachen Worten — in der Sprache, in der Sie wirklich denken.",
       "cta": "Vertrag analysieren",
-      "cta_hint": "Kostenlos — keine Karte nötig. 2 Gratis-Analysen."
+      "cta_hint": "Kostenlos — keine Karte nötig. 2 Gratis-Analysen pro Woche."
     },
     "trust": {
       "aria_label": "Datenschutz-Zusagen",
@@ -611,8 +611,8 @@
     "processing": "Ihr Dokument wird gelesen…",
     "analysing": "Ihr Vertrag wird analysiert…",
     "quota": {
-      "heading": "Sie haben Ihre Gratis-Analysen aufgebraucht",
-      "body": "Upgraden Sie, um Verträge ohne Limit zu analysieren — oder verdienen Sie Bonus-Analysen, indem Sie Freunde einladen.",
+      "heading": "Sie haben die Gratis-Analysen dieser Woche aufgebraucht",
+      "body": "7 Tage nach Ihrer ersten Analyse erhalten Sie 2 neue Gratis-Analysen. Upgraden Sie, um Verträge ohne Limit zu analysieren — oder verdienen Sie Bonus-Analysen, indem Sie Freunde einladen.",
       "cta": "Tarife ansehen"
     },
     "error": {

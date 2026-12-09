@@ -39,12 +39,16 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     # Row stays briefly for audit trail, then purged by nightly job
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    # Lifetime free-tier analysis count (CLR-025) — 2 free analyses per user,
-    # not a rolling window. See app/services/quota.py.
+    # Free-tier weekly quota (CLR-025) — 2 free analyses per week. The count
+    # applies to the 7-day window that began at free_period_started_at (null
+    # until the first analysis). See app/services/quota.py.
     free_analyses_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    free_period_started_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
-    # Referral programme (CLR-044) — extra lifetime analyses earned via
-    # referrals; extends the free-tier limit (2 + bonus_analyses).
+    # Referral programme (CLR-044) — unspent bonus analyses earned via
+    # referrals; a one-time pool used after the weekly allowance runs out.
     bonus_analyses: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
     # Saved language preferences (CLR-024) — null until the user sets them

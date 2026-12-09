@@ -10,7 +10,7 @@ import fakeredis.aioredis
 import pytest
 
 from app.services.analysis import AnalysisResult
-from app.services.quota import FREE_LIFETIME_LIMIT
+from app.services.quota import FREE_WEEKLY_LIMIT
 
 VALID_RESPONSE = {
     "document_type": "rental",
@@ -68,12 +68,12 @@ async def test_quota_endpoint_anonymous_fresh(client):
     assert body["allowed"] is True
     assert body["is_free_tier"] is True
     assert body["used"] == 0
-    assert body["remaining"] == FREE_LIFETIME_LIMIT
+    assert body["remaining"] == FREE_WEEKLY_LIMIT
 
 
 @pytest.mark.asyncio
 async def test_quota_endpoint_anonymous_exhausted_by_device_id(client, fake_redis):
-    await fake_redis.set("quota:lifetime:device:dev-abc", FREE_LIFETIME_LIMIT)
+    await fake_redis.set("quota:weekly:device:dev-abc", FREE_WEEKLY_LIMIT)
     r = await client.get("/api/v1/quota", headers={"X-Anonymous-Id": "dev-abc"})
     assert r.status_code == 200
     body = r.json()
@@ -83,7 +83,7 @@ async def test_quota_endpoint_anonymous_exhausted_by_device_id(client, fake_redi
 
 @pytest.mark.asyncio
 async def test_quota_endpoint_anonymous_isolated_by_ip(client, fake_redis):
-    await fake_redis.set("quota:lifetime:ip:127.0.0.1", FREE_LIFETIME_LIMIT)
+    await fake_redis.set("quota:weekly:ip:127.0.0.1", FREE_WEEKLY_LIMIT)
     r = await client.get("/api/v1/quota", headers={"X-Anonymous-Id": "brand-new-device"})
     # httpx's ASGITransport reports request.client.host as 127.0.0.1.
     body = r.json()
@@ -95,7 +95,7 @@ async def test_quota_endpoint_anonymous_isolated_by_ip(client, fake_redis):
 
 @pytest.mark.asyncio
 async def test_analyse_blocked_when_quota_exceeded_does_not_call_claude(client, fake_redis):
-    await fake_redis.set("quota:lifetime:ip:127.0.0.1", FREE_LIFETIME_LIMIT)
+    await fake_redis.set("quota:weekly:ip:127.0.0.1", FREE_WEEKLY_LIMIT)
 
     with patch(
         "app.api.v1.endpoints.analyse.analyse_document", new_callable=AsyncMock
@@ -133,10 +133,10 @@ async def test_analyse_allowed_consumes_quota_and_returns_quota_field(client, fa
     assert r.status_code == 200
     body = r.json()
     assert body["quota"]["used"] == 1
-    assert body["quota"]["remaining"] == FREE_LIFETIME_LIMIT - 1
+    assert body["quota"]["remaining"] == FREE_WEEKLY_LIMIT - 1
 
     # Quota was actually persisted, not just reflected in the response.
-    assert await fake_redis.get("quota:lifetime:device:fresh-dev-1") == "1"
+    assert await fake_redis.get("quota:weekly:device:fresh-dev-1") == "1"
 
 
 @pytest.mark.asyncio
@@ -157,13 +157,13 @@ async def test_analyse_second_call_after_limit_is_blocked(client, fake_redis):
         return_value=mock_result,
     ) as mock_analyse:
         headers = {"X-Anonymous-Id": "two-strikes-dev"}
-        for _ in range(FREE_LIFETIME_LIMIT):
+        for _ in range(FREE_WEEKLY_LIMIT):
             r = await client.post("/api/v1/analyse", json=VALID_REQUEST, headers=headers)
             assert r.status_code == 200
 
         r = await client.post("/api/v1/analyse", json=VALID_REQUEST, headers=headers)
         assert r.status_code == 402
-        assert mock_analyse.call_count == FREE_LIFETIME_LIMIT  # third call never reached Claude
+        assert mock_analyse.call_count == FREE_WEEKLY_LIMIT  # third call never reached Claude
 
 
 @pytest.mark.asyncio
@@ -180,7 +180,7 @@ async def test_analyse_quota_not_consumed_on_service_error(client, fake_redis):
         )
 
     assert r.status_code == 503
-    assert await fake_redis.get("quota:lifetime:device:unlucky-dev") is None
+    assert await fake_redis.get("quota:weekly:device:unlucky-dev") is None
 
 
 @pytest.mark.asyncio
@@ -208,4 +208,4 @@ async def test_analyse_cache_hit_still_consumes_quota(client, fake_redis):
             )
 
     assert r.status_code == 200
-    assert await fake_redis.get("quota:lifetime:device:cache-hit-dev") == "1"
+    assert await fake_redis.get("quota:weekly:device:cache-hit-dev") == "1"

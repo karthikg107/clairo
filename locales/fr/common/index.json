@@ -298,9 +298,9 @@
     "tiers": {
       "free": {
         "name": "Free",
-        "description": "Essayez Clairo avec deux analyses, gratuitement.",
+        "description": "Essayez Clairo avec deux analyses par semaine, gratuitement.",
         "features": [
-          "2 analyses gratuites",
+          "2 analyses gratuites par semaine",
           "8 langues prises en charge",
           "Explications des clauses en langage simple"
         ]
@@ -348,12 +348,12 @@
       "other": "Autre"
     },
     "usage": {
-      "label": "Analyses gratuites utilisées",
+      "label": "Analyses gratuites utilisées cette semaine",
       "used_of_limit": "{used} sur {limit} utilisées",
       "unlimited": "Analyses illimitées sur votre forfait"
     },
     "upgrade_banner": {
-      "heading": "Vous avez utilisé toutes vos analyses gratuites",
+      "heading": "Vous avez utilisé toutes vos analyses gratuites de la semaine",
       "body": "Passez à un forfait supérieur pour continuer à analyser des contrats sans limite.",
       "cta": "Voir les forfaits"
     },
@@ -496,7 +496,7 @@
       "headline": "Comprenez n'importe quel contrat. Dans n'importe quelle langue.",
       "subheadline": "Clairo explique les contrats de location, de travail et de freelance en mots simples — dans la langue dans laquelle vous pensez vraiment.",
       "cta": "Analyser votre contrat",
-      "cta_hint": "Gratuit — sans carte. 2 analyses gratuites."
+      "cta_hint": "Gratuit — sans carte. 2 analyses gratuites chaque semaine."
     },
     "trust": {
       "aria_label": "Engagements de confidentialité",
@@ -619,8 +619,8 @@
     "processing": "Lecture de votre document…",
     "analysing": "Analyse de votre contrat…",
     "quota": {
-      "heading": "Vous avez utilisé vos analyses gratuites",
-      "body": "Passez à un forfait supérieur pour analyser sans limite — ou gagnez des analyses bonus en invitant des amis.",
+      "heading": "Vous avez utilisé vos analyses gratuites de la semaine",
+      "body": "Vous recevrez 2 nouvelles analyses gratuites 7 jours après la première. Passez à un forfait supérieur pour analyser sans limite — ou gagnez des analyses bonus en invitant des amis.",
       "cta": "Voir les forfaits"
     },
     "error": {

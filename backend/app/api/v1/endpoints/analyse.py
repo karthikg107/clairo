@@ -5,7 +5,7 @@ POST /api/v1/analyse
 Orchestrates the full analysis pipeline:
   1. Validate input
   2. Check document_type is not prohibited (CLR-013 must have run first)
-  3. Check free-tier lifetime quota (CLR-025) — rejects before calling Claude
+  3. Check free-tier weekly quota (CLR-025) — rejects before calling Claude
   4. Run Claude analysis (CLR-015/016), served from cache when available (CLR-019)
   5. del verified_text immediately after analysis (CLR-032 memory isolation)
   6. Consume one unit of quota on success (cache hit or miss both count)
@@ -159,7 +159,7 @@ async def analyse_endpoint(body: AnalyseRequest, request: Request) -> AnalyseRes
       never document content).
     - CLR-020: Claude timeouts/unavailability surface as a clear 503;
       malformed responses (after Claude's own correction retry) as a 422.
-    - CLR-025: free-tier lifetime quota (2 analyses) is checked BEFORE
+    - CLR-025: free-tier weekly quota (2 analyses per week) is checked BEFORE
       calling Claude (a 402 costs nothing) and consumed only after a
       successful response, so a failed/unavailable analysis never costs
       the user their quota.
@@ -178,7 +178,7 @@ async def analyse_endpoint(body: AnalyseRequest, request: Request) -> AnalyseRes
                 status_code=status.HTTP_402_PAYMENT_REQUIRED,
                 detail={
                     "error": "quota_exceeded",
-                    "message": "You've used your free analyses. Upgrade to continue.",
+                    "message": "You've used this week's free analyses. Upgrade to continue.",
                     "used": quota.used,
                     "limit": quota.limit,
                 },
