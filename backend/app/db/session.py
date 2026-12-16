@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.logging import get_logger
 from app.core.secrets import get_secret
+from app.db.url import to_asyncpg_url
 
 logger = get_logger(__name__)
 
@@ -17,10 +18,7 @@ def _get_db_url() -> str:
     url = secret.get("url", "")
     if not url:
         raise RuntimeError("Database URL not found in secrets")
-    # Ensure async driver prefix
-    if url.startswith("postgresql://"):
-        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
-    return url
+    return to_asyncpg_url(url)
 
 
 def get_engine():

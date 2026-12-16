@@ -35,12 +35,15 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              // Clerk loads clerk.browser.js from the instance domain
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.clerk.accounts.dev",
+              // Clerk loads clerk.browser.js from the instance domain, and its
+              // sign-up bot protection runs Cloudflare Turnstile (script + iframe)
+              "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://*.clerk.accounts.dev https://challenges.cloudflare.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https://img.clerk.com",
               `connect-src ${connectSrc}`,
+              "frame-src 'self' https://challenges.cloudflare.com",
+              "worker-src 'self' blob:",
               "frame-ancestors 'none'",
             ].join('; '),
           },
