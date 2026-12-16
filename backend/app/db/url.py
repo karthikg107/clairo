@@ -12,7 +12,13 @@ def to_asyncpg_url(url: str) -> str:
     - sslmode=… → ssl=… (Neon, Supabase and Render all hand out sslmode;
       asyncpg calls it ssl and raises "unexpected keyword argument 'sslmode'")
     - drop libpq-only params such as channel_binding
+    - strip surrounding whitespace, quotes and a leading "psql " (the shape
+      of Neon's copy-paste psql snippet)
     """
+    url = url.strip()
+    if url.startswith("psql "):
+        url = url[len("psql "):].strip()
+    url = url.strip("'\"").strip()
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             url = "postgresql+asyncpg://" + url[len(prefix):]
